@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delhi Metro - GPC Time Navigation</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Devanagari', sans-serif;
+            background: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        /* Language Toggle */
+        .lang-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .lang-btn {
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid #0071bc;
+            border-radius: 25px;
+            font-weight: 600;
+            color: #0071bc;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .lang-btn:hover {
+            background: #0071bc;
+            color: white;
+        }
+        
+        .lang-btn.active {
+            background: #0071bc;
+            color: white;
+        }
+        
+        .lang-hindi {
+            font-family: 'Noto Sans Devanagari', sans-serif;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* GPC Clock Widget */
+        .gpc-clock {
+            max-width: 460px;
+            margin: 50px auto 30px;
+            background: white;
+            border-radius: 16px;
+            padding: 32px 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid #e9ecef;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .gpc-clock:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(0,0,0,0.12);
+        }
+        
+        .gpc-label {
+            font-size: 1.05rem;
+            color: #666;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+        
+        .gpc-time {
+            font-size: 4.2rem;
+            font-weight: 300;
+            letter-spacing: -3px;
+            color: #2c3e50;
+            margin: 12px 0;
+        }
+        
+        .gpc-period {
+            font-size: 1.65rem;
+            font-weight: 600;
+            margin: 8px 0;
+        }
+        
+        .gregorian {
+            margin-top: 18px;
+            font-size: 1.05rem;
+            color: #666;
+        }
+        
+        /* COLLAPSIBLE LINE SECTIONS */
+        .line-section {
+            margin: 15px 0;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .line-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .line-header:hover {
+            background: #f8f9fa;
+        }
+        
+        .line-header.active {
+            background: #f0f7ff;
+        }
+        
+        .line-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .line-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+        
+        .line-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .line-stats {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 4px;
+        }
+        
+        .toggle-icon {
+            font-size: 1.2rem;
+            color: #666;
+            transition: transform 0.3s;
+        }
+        
+        .line-header.active .toggle-icon {
+            transform: rotate(180deg);
+            color: #0071bc;
+        }
+        
+        .stations-container {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+        }
+        
+        .line-header.active + .stations-container {
+            max-height: 500px;
+        }
+        
+        .stations {
+            padding: 0 20px 20px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .station {
+            padding: 6px 12px;
+            background: #f1f3f4;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            color: #444;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .station:hover {
+            background: #e9ecef;
+        }
+        
+        .station.selected {
+            background: #0071bc;
+            color: white;
+        }
+        
+        /* Interchange badge */
+        .interchange-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #f39c12;
+            color: white;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+        
+        /* Route Planning */
+        .route-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 40px 0;
+            border: 1px solid #e9ecef;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f1f3f4;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #444;
+        }
+        
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: white;
+        }
+        
+        .form-group select:focus {
+            outline: none;
+            border-color: #0071bc;
+            box-shadow: 0 0 0 3px rgba(0, 113, 188, 0.1);
+        }
+        
+        .departure-time {
+            display: inline-block;
+            padding: 10px 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            color: #2c3e50;
+            border: 1px solid #ddd;
+        }
+        
+        .calculate-btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #0071bc;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .calculate-btn:hover {
+            background: #005a8f;
+        }
+        
+        /* Google Maps Button */
+        .maps-btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #4285f4;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.2s;
+            margin-top: 15px;
+        }
+        
+        .maps-btn:hover {
+            background: #3367d6;
+        }
+        
+        /* Share Section */
+        .share-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 40px 0;
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .share-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .messenger-btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+        
+        .messenger-btn:hover {
+            background: #219955;
+        }
+        
+        /* Metro Info */
+        .info-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 40px 0;
+            border-top: 4px solid #f39c12;
+        }
+        
+        .info-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .info-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f3f4;
+        }
+        
+        .info-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .period-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        
+        .period-mike { background: #2ecc71; color: white; }
+        .period-alpha { background: #3498db; color: white; }
+        .period-echo { background: #e74c3c; color: white; }
+        .period-napa { background: #e67e22; color: white; }
+        
+        /* Results */
+        .results-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 40px 0;
+            border: 1px solid #0071bc;
+            display: none;
+        }
+        
+        .results-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* METRO-STYLE TIMELINE DISPLAY */
+        .metro-timeline {
+            margin: 25px 0;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .metro-timeline-header {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f1f3f4;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .timeline-container {
+            position: relative;
+            margin-left: 30px;
+        }
+        
+        .timeline-line {
+            position: absolute;
+            left: 14px;
+            top: 16px;
+            bottom: 16px;
+            width: 2px;
+            background: linear-gradient(to bottom, #ff0000 0%, #0000ff 100%);
+            z-index: 1;
+        }
+        
+        .timeline-line-transfer {
+            position: absolute;
+            left: 14px;
+            width: 2px;
+            background: #f39c12;
+            z-index: 1;
+        }
+        
+        .timeline-station {
+            position: relative;
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            z-index: 2;
+        }
+        
+        .timeline-station:last-child {
+            margin-bottom: 0;
+        }
+        
+        .station-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 3;
+        }
+        
+        .station-circle.start {
+            background: #0071bc;
+            border-color: #005a8f;
+        }
+        
+        .station-circle.red { background: #ff0000; border-color: #cc0000; }
+        .station-circle.yellow { background: #ffff00; border-color: #cccc00; }
+        .station-circle.blue { background: #0000ff; border-color: #0000cc; }
+        .station-circle.violet { background: #8a2be2; border-color: #7b1fa2; }
+        .station-circle.magenta { background: #ff00ff; border-color: #cc00cc; }
+        .station-circle.pink { background: #ff69b4; border-color: #e0559c; }
+        
+        .station-circle.end {
+            background: #27ae60;
+            border-color: #219955;
+        }
+        
+        .station-circle.transfer {
+            background: #f39c12;
+            border-color: #e67e22;
+            width: 35px;
+            height: 35px;
+        }
+        
+        .station-name {
+            margin-left: 20px;
+            padding: 8px 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border: 1px solid #e9ecef;
+            font-size: 0.95rem;
+            color: #2c3e50;
+            flex-grow: 1;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        
+        .station-name.start {
+            background: #e3f2fd;
+            border-color: #bbdefb;
+        }
+        
+        .station-name.end {
+            background: #e8f5e9;
+            border-color: #c8e6c9;
+        }
+        
+        .station-name.transfer {
+            background: #fff3e0;
+            border-color: #ffe0b2;
+            font-weight: 600;
+        }
+        
+        .line-indicator {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+            margin-right: 8px;
+        }
+        
+        .line-indicator.red { background: #ff0000; }
+        .line-indicator.yellow { background: #ffff00; color: #000; }
+        .line-indicator.blue { background: #0000ff; }
+        .line-indicator.violet { background: #8a2be2; }
+        .line-indicator.magenta { background: #ff00ff; }
+        .line-indicator.pink { background: #ff69b4; }
+        
+        .transfer-section {
+            margin: 25px 0;
+            padding: 15px;
+            background: #fff3e0;
+            border-radius: 8px;
+            border: 1px solid #ffe0b2;
+            text-align: center;
+            font-weight: 600;
+            color: #e67e22;
+        }
+        
+        .route-summary {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            margin-top: 20px;
+        }
+        
+        .route-summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            padding: 5px 0;
+            border-bottom: 1px solid #f8f9fa;
+        }
+        
+        .route-summary-row:last-child {
+            border-bottom: none;
+        }
+        
+        /* Hindi styling */
+        .hindi {
+            font-family: 'Noto Sans Devanagari', sans-serif;
+            direction: ltr;
+            text-align: left;
+        }
+        
+        .station.hindi {
+            font-family: 'Noto Sans Devanagari', sans-serif;
+        }
+        
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .lang-toggle {
+                position: static;
+                text-align: right;
+                margin-bottom: 20px;
+            }
+            
+            .gpc-time {
+                font-size: 3rem;
+            }
+            
+            .line-section, .route-section, .share-section, .info-section {
+                padding: 15px;
+            }
+            
+            .line-header {
+                padding: 15px;
+            }
+            
+            .stations {
+                padding: 0 15px 15px 15px;
+            }
+            
+            .timeline-container {
+                margin-left: 20px;
+            }
+            
+            .station-name {
+                margin-left: 15px;
+                padding: 6px 10px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="lang-toggle">
+        <button class="lang-btn active" id="btn-english">English</button>
+        <button class="lang-btn" id="btn-hindi">हिन्दी</button>
+    </div>
+    
+    <div class="container">
+        <!-- GPC Clock Widget -->
+        <div class="gpc-clock" id="gpc-clock">
+            <div class="gpc-label" data-en="GPC UNIVERSAL TIME" data-hi="जीपीसी सार्वभौमिक समय">GPC UNIVERSAL TIME</div>
+            <div class="gpc-time" id="gpc-time">00:00</div>
+            <div class="gpc-period" id="gpc-period">Napa</div>
+            <div class="gregorian" id="gregorian">2026-05-05</div>
+        </div>
+        
+        <!-- Metro Lines - ALL 13 LINES COLLAPSIBLE -->
+        <h2 class="section-title" data-en="Delhi Metro Lines (All 13 Lines)" data-hi="दिल्ली मेट्रो लाइनें (सभी 13 लाइनें)">Delhi Metro Lines (All 13 Lines)</h2>
+        <p style="color:#666; margin-bottom:20px;" data-en="Click any line to expand/collapse stations" data-hi="स्टेशनों को विस्तारित/संकुचित करने के लिए किसी भी लाइन पर क्लिक करें">Click any line to expand/collapse stations</p>
+        
+        <div id="metro-lines-container">
+            <!-- Lines will be populated by JavaScript -->
+        </div>
+        
+        <!-- Route Planning -->
+        <div class="route-section" id="route-planning">
+            <h2 class="section-title" data-en="Route Planning (GPC Time)" data-hi="यात्रा योजना (जीपीसी समय)">Route Planning (GPC Time)</h2>
+            
+            <div class="form-group">
+                <label data-en="Start Station" data-hi="प्रारंभ स्टेशन">Start Station</label>
+                <select id="start-station">
+                    <option value="" data-en="Select start station" data-hi="प्रारंभ स्टेशन चुनें">Select start station</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label data-en="Destination Station" data-hi="गंतव्य स्टेशन">Destination Station</label>
+                <select id="end-station">
+                    <option value="" data-en="Select destination station" data-hi="गंतव्य स्टेशन चुनें">Select destination station</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label data-en="Departure Time:" data-hi="प्रस्थान समय:">Departure Time:</label>
+                <div class="departure-time" id="departure-display">8:50 <span class="period-tag period-alpha">Alpha</span></div>
+            </div>
+            
+            <button class="calculate-btn" id="calculate-route" data-en="Calculate GPC Route" data-hi="जीपीसी मार्ग गणना करें">Calculate GPC Route</button>
+            
+            <!-- GPC Time Link -->
+            <div style="margin-top: 20px; text-align: center;">
+                <a href="https://www.gpc364.com/p/today.html" target="_blank" style="color: #0071bc; text-decoration: none; font-size: 0.9rem;">
+                    📅 Check today's GPC time details
+                </a>
+            </div>
+        </div>
+        
+        <!-- Results Section -->
+        <div class="results-section" id="results-section">
+            <h2 class="section-title" data-en="Your Metro Route" data-hi="आपका मेट्रो मार्ग">Your Metro Route</h2>
+            <div class="route-details" id="route-details">
+                <!-- Metro timeline will be populated by JS -->
+            </div>
+            <a href="#" class="maps-btn" id="google-maps-btn" data-en="🗺️ Open Google Maps" data-hi="🗺️ गूगल मैप्स खोलें">🗺️ Open Google Maps</a>
+        </div>
+        
+        <!-- Share Section -->
+        <div class="share-section">
+            <h2 class="share-title" data-en="💬 Share Your Metro Experience!" data-hi="💬 अपना मेट्रो अनुभव साझा करें!">💬 Share Your Metro Experience!</h2>
+            <p data-en="Using GPC time? Share your Metro journey experience with Matka Messenger!" data-hi="जीपीसी समय का उपयोग कर रहे हैं? माटका मैसेंजर के साथ अपनी मेट्रो यात्रा का अनुभव साझा करें!">Using GPC time? Share your Metro journey experience with Matka Messenger!</p>
+            <p data-en="Feedback, issues, or praise – connect with other Metro passengers." data-hi="प्रतिक्रिया, समस्याएं या प्रशंसा – अन्य मेट्रो यात्रियों से जुड़ें।">Feedback, issues, or praise – connect with other Metro passengers.</p>
+            <a href="https://eafifon-ux.github.io/Matka/" class="messenger-btn" target="_blank" data-en="🚀 Open Matka Messenger" data-hi="🚀 माटका मैसेंजर खोलें">🚀 Open Matka Messenger</a>
+        </div>
+        
+        <!-- Metro Information -->
+        <div class="info-section">
+            <h2 class="section-title" data-en="Delhi Metro Information (GPC/UTC+6)" data-hi="दिल्ली मेट्रो जानकारी (जीपीसी/यूटीसी+6)">Delhi Metro Information (GPC/UTC+6)</h2>
+            <ul class="info-list">
+                <li>• <span data-en="<strong>First train:</strong> 01:00" data-hi="<strong>पहली ट्रेन:</strong> 01:00"><strong>First train:</strong> 01:00</span> <span class="period-tag period-mike">Mike</span></li>
+                <li>• <span data-en="<strong>Last train:</strong> 18:00" data-hi="<strong>आखिरी ट्रेन:</strong> 18:00"><strong>Last train:</strong> 18:00</span> <span class="period-tag period-echo">Echo</span></li>
+                <li>• <span data-en="<strong>Fare:</strong> ₹10-60 per ride" data-hi="<strong>किराया:</strong> ₹10-60 प्रति यात्रा"><strong>Fare:</strong> ₹10-60 per ride</span></li>
+                <li>• <span data-en="<strong>Free transfers</strong> between lines" data-hi="<strong>लाइनों के बीच मुफ्त ट्रांसफर</strong>"><strong>Free transfers</strong> between lines</span></li>
+                <li>• <span data-en="<strong>Contact:</strong> 155370" data-hi="<strong>संपर्क:</strong> 155370"><strong>Contact:</strong> 155370</span></li>
+            </ul>
+        </div>
+    </div>
+
+<script>
+// ==================== DELHI METRO DATA - ALL 13 LINES ====================
+const delhiMetroData = {
+    lines: [
+        {
+            id: 1,
+            name: "Red Line",
+            nameHi: "रेड लाइन",
+            color: "#FF0000",
+            stations: [
+                {en: "Shaheed Sthal", hi: "शहीद स्थल"},
+                {en: "Hindon River", hi: "हिंडन नदी"},
+                {en: "Arthala", hi: "अर्थला"},
+                {en: "Mohan Nagar", hi: "मोहन नगर"},
+                {en: "Shyam Park", hi: "श्याम पार्क"},
+                {en: "Major Mohit Sharma", hi: "मेजर मोहित शर्मा"},
+                {en: "Raj Bagh", hi: "राज बाग"},
+                {en: "Shaheed Nagar", hi: "शहीद नगर"},
+                {en: "Dilshad Garden", hi: "दिलशाद गार्डन"},
+                {en: "Jhil Mil", hi: "झिल मिल"},
+                {en: "Mansarovar Park", hi: "मानसरोवर पार्क"},
+                {en: "Shahdara", hi: "शाहदरा"},
+                {en: "Welcome", hi: "वेलकम"},
+                {en: "Seelampur", hi: "सीलमपुर"},
+                {en: "Shastri Park", hi: "शास्त्री पार्क"},
+                {en: "Kashmere Gate", hi: "कश्मीरी गेट", interchange: true},
+                {en: "Tis Hazari", hi: "तिस हजारी"},
+                {en: "Pul Bangash", hi: "पुल बंगश"},
+                {en: "Pratap Nagar", hi: "प्रताप नगर"},
+                {en: "Shastri Nagar", hi: "शास्त्री नगर"},
+                {en: "Inderlok", hi: "इंदरलोक", interchange: true},
+                {en: "Kanhiya Nagar", hi: "कन्हैया नगर"},
+                {en: "Keshav Puram", hi: "केशव पुरम"},
+                {en: "Netaji Subhash Place", hi: "नेताजी सुभाष प्लेस", interchange: true},
+                {en: "Kohat Enclave", hi: "कोहाट एन्क्लेव"},
+                {en: "Pitam Pura", hi: "पीतम पुरा"},
+                {en: "Rohini East", hi: "रोहिणी पूर्व"},
+                {en: "Rohini West", hi: "रोहिणी पश्चिम"},
+                {en: "Rithala", hi: "ऋतला"}
+            ]
+        },
+        {
+            id: 2,
+            name: "Yellow Line",
+            nameHi: "येलो लाइन",
+            color: "#FFFF00",
+            stations: [
+                {en: "Samaypur Badli", hi: "समयपुर बादली"},
+                {en: "Rohini Sector 18", hi: "रोहिणी सेक्टर 18"},
+                {en: "Haiderpur Badli Mor", hi: "हैदरपुर बादली मोड़"},
+                {en: "Jahangirpuri", hi: "जहांगीरपुरी"},
+                {en: "Adarsh Nagar", hi: "आदर्श नगर"},
+                {en: "Azadpur", hi: "आजादपुर", interchange: true},
+                {en: "Model Town", hi: "मॉडल टाउन"},
+                {en: "GTB Nagar", hi: "जीटीबी नगर"},
+                {en: "Vishwa Vidyalaya", hi: "विश्व विद्यालय"},
+                {en: "Vidhan Sabha", hi: "विधान सभा"},
+                {en: "Civil Lines", hi: "सिविल लाइंस"},
+                {en: "Kashmere Gate", hi: "कश्मीरी गेट", interchange: true},
+                {en: "Chandni Chowk", hi: "चांदनी चौक"},
+                {en: "Chawri Bazar", hi: "चावड़ी बाज़ार"},
+                {en: "New Delhi", hi: "नई दिल्ली", interchange: true},
+                {en: "Rajiv Chowk", hi: "राजीव चौक", interchange: true},
+                {en: "Patel Chowk", hi: "पटेल चौक"},
+                {en: "Central Secretariat", hi: "केंद्रीय सचिवालय", interchange: true},
+                {en: "Udyog Bhawan", hi: "उद्योग भवन"},
+                {en: "Lok Kalyan Marg", hi: "लोक कल्याण मार्ग"},
+                {en: "Jor Bagh", hi: "जोर बाग"},
+                {en: "INA", hi: "आईएनए", interchange: true},
+                {en: "AIIMS", hi: "एम्स"},
+                {en: "Green Park", hi: "ग्रीन पार्क"},
+                {en: "Hauz Khas", hi: "हौज खास", interchange: true},
+                {en: "Malviya Nagar", hi: "मालवीय नगर"},
+                {en: "Saket", hi: "साकेत"},
+                {en: "Qutab Minar", hi: "कुतुब मीनार"},
+                {en: "Chhatarpur", hi: "छत्तरपुर"},
+                {en: "Sultanpur", hi: "सुल्तानपुर"},
+                {en: "Ghitorni", hi: "घिटोर्नी"},
+                {en: "Arjan Garh", hi: "अर्जन गढ़"},
+                {en: "Guru Dronacharya", hi: "गुरु द्रोणाचार्य"},
+                {en: "Sikandarpur", hi: "सिकंदरपुर", interchange: true},
+                {en: "MG Road", hi: "एमजी रोड"},
+                {en: "IFFCO Chowk", hi: "इफ्को चौक"},
+                {en: "HUDA City Centre", hi: "हुडा सिटी सेंटर"}
+            ]
+        },
+        {
+            id: 3,
+            name: "Blue Line",
+            nameHi: "ब्लू लाइन",
+            color: "#0000FF",
+            stations: [
+                {en: "Dwarka Sector 21", hi: "द्वारका सेक्टर 21", interchange: true},
+                {en: "Dwarka Sector 8", hi: "द्वारका सेक्टर 8"},
+                {en: "Dwarka Sector 9", hi: "द्वारका सेक्टर 9"},
+                {en: "Dwarka Sector 10", hi: "द्वारका सेक्टर 10"},
+                {en: "Dwarka Sector 11", hi: "द्वारका सेक्टर 11"},
+                {en: "Dwarka Sector 12", hi: "द्वारका सेक्टर 12"},
+                {en: "Dwarka Sector 13", hi: "द्वारका सेक्टर 13"},
+                {en: "Dwarka Sector 14", hi: "द्वारका सेक्टर 14"},
+                {en: "Dwarka", hi: "द्वारका"},
+                {en: "Dwarka Mor", hi: "द्वारका मोड़"},
+                {en: "Nawada", hi: "नवादा"},
+                {en: "Uttam Nagar West", hi: "उत्तम नगर पश्चिम"},
+                {en: "Uttam Nagar East", hi: "उत्तम नगर पूर्व"},
+                {en: "Janakpuri West", hi: "जनकपुरी पश्चिम"},
+                {en: "Janakpuri East", hi: "जनकपुरी पूर्व"},
+                {en: "Tilak Nagar", hi: "तिलक नगर"},
+                {en: "Subhash Nagar", hi: "सुभाष नगर"},
+                {en: "Tagore Garden", hi: "टैगोर गार्डन"},
+                {en: "Rajouri Garden", hi: "राजौरी गार्डन", interchange: true},
+                {en: "Ramesh Nagar", hi: "रमेश नगर"},
+                {en: "Moti Nagar", hi: "मोती नगर"},
+                {en: "Kirti Nagar", hi: "कीर्ति नगर", interchange: true},
+                {en: "Shadipur", hi: "शादीपुर"},
+                {en: "Patel Nagar", hi: "पटेल नगर"},
+                {en: "Rajendra Place", hi: "राजेंद्र प्लेस"},
+                {en: "Karol Bagh", hi: "करोल बाग"},
+                {en: "Jhandewalan", hi: "झंडेवालान"},
+                {en: "RK Ashram Marg", hi: "आरके आश्रम मार्ग"},
+                {en: "Rajiv Chowk", hi: "राजीव चौक", interchange: true},
+                {en: "Barakhamba Road", hi: "बाराखंभा रोड"},
+                {en: "Mandi House", hi: "मंडी हाउस", interchange: true},
+                {en: "Pragati Maidan", hi: "प्रगति मैदान"},
+                {en: "Indraprastha", hi: "इंद्रप्रस्थ"},
+                {en: "Yamuna Bank", hi: "यमुना बैंक", interchange: true},
+                {en: "Laxmi Nagar", hi: "लक्ष्मी नगर"},
+                {en: "Nirman Vihar", hi: "निर्माण विहार"},
+                {en: "Preet Vihar", hi: "प्रीत विहार"},
+                {en: "Karkarduma", hi: "करकड़ डूमा", interchange: true},
+                {en: "Anand Vihar", hi: "आनंद विहार", interchange: true},
+                {en: "Kaushambi", hi: "कौशांबी"},
+                {en: "Vaishali", hi: "वैशाली"}
+            ]
+        },
+        {
+            id: 4,
+            name: "Blue Line Branch",
+            nameHi: "ब्लू लाइन शाखा",
+            color: "#0000FF",
+            stations: [
+                {en: "Yamuna Bank", hi: "यमुना बैंक", interchange: true},
+                {en: "Laxmi Nagar", hi: "लक्ष्मी नगर"},
+                {en: "Nirman Vihar", hi: "निर्माण विहार"},
+                {en: "Preet Vihar", hi: "प्रीत विहार"},
+                {en: "Karkarduma", hi: "करकड़ डूमा", interchange: true},
+                {en: "Anand Vihar", hi: "आनंद विहार", interchange: true},
+                {en: "Kaushambi", hi: "कौशांबी"},
+                {en: "Vaishali", hi: "वैशाली"}
+            ]
+        },
+        {
+            id: 5,
+            name: "Green Line",
+            nameHi: "ग्रीन लाइन",
+            color: "#008000",
+            stations: [
+                {en: "Inderlok", hi: "इंदरलोक", interchange: true},
+                {en: "Ashok Park Main", hi: "अशोक पार्क मेन"},
+                {en: "Punjabi Bagh", hi: "पंजाबी बाग"},
+                {en: "Shivaji Park", hi: "शिवाजी पार्क"},
+                {en: "Madipur", hi: "मादीपुर"},
+                {en: "Paschim Vihar East", hi: "पश्चिम विहार पूर्व"},
+                {en: "Paschim Vihar West", hi: "पश्चिम विहार पश्चिम"},
+                {en: "Peera Garhi", hi: "पीरागढ़ी"},
+                {en: "Udyog Nagar", hi: "उद्योग नगर"},
+                {en: "Surajmal Stadium", hi: "सूरजमल स्टेडियम"},
+                {en: "Nangloi", hi: "नांगलोई"},
+                {en: "Nangloi Railway Station", hi: "नांगलोई रेलवे स्टेशन"},
+                {en: "Rajdhani Park", hi: "राजधानी पार्क"},
+                {en: "Mundka", hi: "मुंडका"},
+                {en: "Mundka Industrial Area", hi: "मुंडका औद्योगिक क्षेत्र"},
+                {en: "Ghevra", hi: "घेवरा"},
+                {en: "Tikri Kalan", hi: "तिकरी कलां"},
+                {en: "Tikri Border", hi: "तिकरी बॉर्डर"},
+                {en: "Pandit Shree Ram Sharma", hi: "पंडित श्री राम शर्मा"},
+                {en: "Bahadurgarh City", hi: "बहादुरगढ़ सिटी"},
+                {en: "Brigadier Hoshiar Singh", hi: "ब्रिगेडियर होशियार सिंह"}
+            ]
+        },
+        {
+            id: 6,
+            name: "Violet Line",
+            nameHi: "वायलेट लाइन",
+            color: "#800080",
+            stations: [
+                {en: "Kashmere Gate", hi: "कश्मीरी गेट", interchange: true},
+                {en: "Lal Qila", hi: "लाल किला"},
+                {en: "Jama Masjid", hi: "जामा मस्जिद"},
+                {en: "Delhi Gate", hi: "दिल्ली गेट"},
+                {en: "ITO", hi: "आईटीओ"},
+                {en: "Mandi House", hi: "मंडी हाउस", interchange: true},
+                {en: "Janpath", hi: "जनपथ"},
+                {en: "Central Secretariat", hi: "केंद्रीय सचिवालय", interchange: true},
+                {en: "Khan Market", hi: "खान मार्केट"},
+                {en: "JLN Stadium", hi: "जेएलएन स्टेडियम"},
+                {en: "Jangpura", hi: "जंगपुरा"},
+                {en: "Lajpat Nagar", hi: "लाजपत नगर", interchange: true},
+                {en: "Moolchand", hi: "मूलचंद"},
+                {en: "Kailash Colony", hi: "कैलाश कॉलोनी"},
+                {en: "Nehru Place", hi: "नेहरू प्लेस", interchange: true},
+                {en: "Kalkaji Mandir", hi: "कालकाजी मंदिर", interchange: true},
+                {en: "Govind Puri", hi: "गोविंद पुरी"},
+                {en: "Harkesh Nagar", hi: "हरकेश नगर"},
+                {en: "Jasola Apollo", hi: "जसोला अपोलो"},
+                {en: "Sarita Vihar", hi: "सरिता विहार"},
+                {en: "Mohan Estate", hi: "मोहन एस्टेट"},
+                {en: "Tughlakabad", hi: "तुगलकाबाद"},
+                {en: "Badarpur", hi: "बदरपुर"},
+                {en: "Sarai", hi: "सराय"},
+                {en: "NHPC Chowk", hi: "एनएचपीसी चौक"},
+                {en: "Mewala Maharajpur", hi: "मेवाला महाराजपुर"},
+                {en: "Sector 28", hi: "सेक्टर 28"},
+                {en: "Badkhal Mor", hi: "बड़खल मोड़"},
+                {en: "Faridabad Old", hi: "फरीदाबाद ओल्ड"},
+                {en: "Neelam Chowk Ajronda", hi: "नीलम चौक अजरोंडा"},
+                {en: "Bata Chowk", hi: "बाटा चौक"},
+                {en: "Escorts Mujesar", hi: "एस्कॉर्ट्स मुजेसर"},
+                {en: "Sant Surdas (Sihi)", hi: "संत सूरदास (सीही)"},
+                {en: "Raja Nahar Singh", hi: "राजा नाहर सिंह"}
+            ]
+        },
+        {
+            id: 7,
+            name: "Airport Express",
+            nameHi: "एयरपोर्ट एक्सप्रेस",
+            color: "#FFA500",
+            stations: [
+                {en: "New Delhi", hi: "नई दिल्ली", interchange: true},
+                {en: "Shivaji Stadium", hi: "शिवाजी स्टेडियम"},
+                {en: "Dhaula Kuan", hi: "धौला कुआं"},
+                {en: "Delhi Aerocity", hi: "दिल्ली एरोसिटी"},
+                {en: "Airport (T3)", hi: "एयरपोर्ट (टी3)"},
+                {en: "Dwarka Sector 21", hi: "द्वारका सेक्टर 21", interchange: true}
+            ]
+        },
+        {
+            id: 8,
+            name: "Magenta Line",
+            nameHi: "मैजेंटा लाइन",
+            color: "#FF00FF",
+            stations: [
+                {en: "Janakpuri West", hi: "जनकपुरी पश्चिम", interchange: true},
+                {en: "Dabri Mor", hi: "डाबरी मोड़"},
+                {en: "Dashrath Puri", hi: "दशरथपुरी"},
+                {en: "Palam", hi: "पालम"},
+                {en: "Sadar Bazaar Cantonment", hi: "सदर बाजार छावनी"},
+                {en: "Terminal 1-IGI Airport", hi: "टर्मिनल 1-आईजीआई एयरपोर्ट"},
+                {en: "Shankar Vihar", hi: "शंकर विहार"},
+                {en: "Vasant Vihar", hi: "वसंत विहार"},
+                {en: "Munirka", hi: "मुनीरका"},
+                {en: "RK Puram", hi: "आरके पुरम"},
+                {en: "IIT Delhi", hi: "आईआईटी दिल्ली"},
+                {en: "Hauz Khas", hi: "हौज खास", interchange: true},
+                {en: "Panchsheel Park", hi: "पंचशील पार्क"},
+                {en: "Chirag Delhi", hi: "चिराग दिल्ली"},
+                {en: "Greater Kailash", hi: "ग्रेटर कैलाश"},
+                {en: "Nehru Enclave", hi: "नेहरू एन्क्लेव"},
+                {en: "Kalkaji Mandir", hi: "कालकाजी मंदिर", interchange: true},
+                {en: "Okhla NSIC", hi: "ओखला एनएसआईसी"},
+                {en: "Sukhdev Vihar", hi: "सुखदेव विहार"},
+                {en: "Jamia Millia Islamia", hi: "जामिया मिलिया इस्लामिया"},
+                {en: "Okhla Vihar", hi: "ओखला विहार"},
+                {en: "Jasola Vihar Shaheen Bagh", hi: "जसोला विहार शाहीन बाग"},
+                {en: "Kalindi Kunj", hi: "कालिंदी कुंज"},
+                {en: "Okhla Bird Sanctuary", hi: "ओखला बर्ड सेंचुरी"},
+                {en: "Botanical Garden", hi: "बॉटनिकल गार्डन", interchange: true}
+            ]
+        },
+        {
+            id: 9,
+            name: "Pink Line",
+            nameHi: "पिंक लाइन",
+            color: "#FF69B4",
+            stations: [
+                {en: "Majlis Park", hi: "मजलिस पार्क"},
+                {en: "Azadpur", hi: "आजादपुर", interchange: true},
+                {en: "Shalimar Bagh", hi: "शालीमार बाग"},
+                {en: "Netaji Subhash Place", hi: "नेताजी सुभाष प्लेस", interchange: true},
+                {en: "Shakurpur", hi: "शकूरपुर"},
+                {en: "Punjabi Bagh West", hi: "पंजाबी बाग पश्चिम"},
+                {en: "ESI Hospital", hi: "ईएसआई हॉस्पिटल"},
+                {en: "Rajouri Garden", hi: "राजौरी गार्डन", interchange: true},
+                {en: "Mayapuri", hi: "मयापुरी"},
+                {en: "Naraina Vihar", hi: "नरैना विहार"},
+                {en: "Delhi Cantonment", hi: "दिल्ली छावनी"},
+                {en: "Durgabai Deshmukh South Campus", hi: "दुर्गाबाई देशमुख साउथ कैंपस"},
+                {en: "Sir Vishweshwaraiah Moti Bagh", hi: "सर विश्वेश्वरैया मोती बाग"},
+                {en: "Bhikaji Cama Place", hi: "भीकाजी कामा प्लेस"},
+                {en: "Sarojini Nagar", hi: "सरोजिनी नगर"},
+                {en: "INA", hi: "आईएनए", interchange: true},
+                {en: "South Extension", hi: "साउथ एक्सटेंशन"},
+                {en: "Lajpat Nagar", hi: "लाजपत नगर", interchange: true},
+                {en: "Vinobapuri", hi: "विनोबापुरी"},
+                {en: "Ashram", hi: "आश्रम"},
+                {en: "Sarai Kale Khan - Nizamuddin", hi: "सराय काले खान - निजामुद्दीन"},
+                {en: "Mayur Vihar-I", hi: "मयूर विहार-1"},
+                {en: "Mayur Vihar Pocket 1", hi: "मयूर विहार पॉकेट 1"},
+                {en: "Trilokpuri Sanjay Lake", hi: "त्रिलोकपुरी संजय लेक"},
+                {en: "East Vinod Nagar - Mayur Vihar-II", hi: "ईस्ट विनोद नगर - मयूर विहार-2"},
+                {en: "Mandawali - West Vinod Nagar", hi: "मंडावली - वेस्ट विनोद नगर"},
+                {en: "IP Extension", hi: "आईपी एक्सटेंशन"},
+                {en: "Anand Vihar", hi: "आनंद विहार", interchange: true},
+                {en: "Karkarduma", hi: "करकड़ डूमा", interchange: true},
+                {en: "Karkarduma Court", hi: "करकड़ डूमा कोर्ट"},
+                {en: "Krishna Nagar", hi: "कृष्णा नगर"},
+                {en: "East Azad Nagar", hi: "ईस्ट आजाद नगर"},
+                {en: "Welcome", hi: "वेलकम", interchange: true},
+                {en: "Jaffrabad", hi: "जाफराबाद"},
+                {en: "Maujpur - Babarpur", hi: "मौजपुर - बाबरपुर"},
+                {en: "Gokulpuri", hi: "गोकुलपुरी"},
+                {en: "Johri Enclave", hi: "जोहरी एन्क्लेव"},
+                {en: "Shiv Vihar", hi: "शिव विहार"}
+            ]
+        },
+        {
+            id: 10,
+            name: "Rapid Metro",
+            nameHi: "रैपिड मेट्रो",
+            color: "#00CED1",
+            stations: [
+                {en: "Sector 55-56", hi: "सेक्टर 55-56"},
+                {en: "Sector 54 Chowk", hi: "सेक्टर 54 चौक"},
+                {en: "Sector 53-54", hi: "सेक्टर 53-54"},
+                {en: "Sector 43-42", hi: "सेक्टर 43-42"},
+                {en: "DLF Phase 3", hi: "डीएलएफ फेज 3"},
+                {en: "DLF Phase 2", hi: "डीएलएफ फेज 2"},
+                {en: "Belvedere Towers", hi: "बेलवेडियर टावर्स"},
+                {en: "Cyber Park", hi: "साइबर पार्क"},
+                {en: "Moulsari Avenue", hi: "मौलसरी एवेन्यू"},
+                {en: "DLF Phase 1", hi: "डीएलएफ फेज 1"}
+            ]
+        },
+        {
+            id: 11,
+            name: "Aqua Line",
+            nameHi: "एक्वा लाइन",
+            color: "#00FFFF",
+            stations: [
+                {en: "Noida Sector 51", hi: "नोएडा सेक्टर 51"},
+                {en: "Noida Sector 50", hi: "नोएडा सेक्टर 50"},
+                {en: "Noida Sector 76", hi: "नोएडा सेक्टर 76"},
+                {en: "Noida Sector 101", hi: "नोएडा सेक्टर 101"},
+                {en: "Noida Sector 81", hi: "नोएडा सेक्टर 81"},
+                {en: "NSEZ", hi: "एनएसईजेड"},
+                {en: "Noida Sector 83", hi: "नोएडा सेक्टर 83"},
+                {en: "Noida Sector 137", hi: "नोएडा सेक्टर 137"},
+                {en: "Noida Sector 142", hi: "नोएडा सेक्टर 142"},
+                {en: "Noida Sector 143", hi: "नोएडा सेक्टर 143"},
+                {en: "Noida Sector 144", hi: "नोएडा सेक्टर 144"},
+                {en: "Noida Sector 145", hi: "नोएडा सेक्टर 145"},
+                {en: "Noida Sector 146", hi: "नोएडा सेक्टर 146"},
+                {en: "Noida Sector 147", hi: "नोएडा सेक्टर 147"},
+                {en: "Noida Sector 148", hi: "नोएडा सेक्टर 148"}
+            ]
+        },
+        {
+            id: 12,
+            name: "Grey Line",
+            nameHi: "ग्रे लाइन",
+            color: "#808080",
+            stations: [
+                {en: "Najafgarh", hi: "नजफगढ़"},
+                {en: "Dhansa Bus Stand", hi: "ढांसा बस स्टैंड"}
+            ]
+        },
+        {
+            id: 13,
+            name: "Silver Line",
+            nameHi: "सिल्वर लाइन",
+            color: "#C0C0C0",
+            stations: [
+                {en: "Kashmere Gate", hi: "कश्मीरी गेट", interchange: true},
+                {en: "Delhi Cantonment", hi: "दिल्ली छावनी", interchange: true},
+                {en: "IGI Airport", hi: "आईजीआई एयरपोर्ट"}
+            ]
+        }
+    ]
+};
+
+// ==================== LANGUAGE MANAGEMENT ====================
+let currentLang = 'en';
+
+function changeLanguage(lang) {
+    currentLang = lang;
+    
+    // Update language buttons
+    document.getElementById('btn-english').classList.toggle('active', lang === 'en');
+    document.getElementById('btn-hindi').classList.toggle('active', lang === 'hi');
+    
+    // Update all elements with data attributes
+    document.querySelectorAll('[data-en]').forEach(element => {
+        if (element.tagName === 'OPTION') {
+            // For select options
+            const enText = element.getAttribute('data-en');
+            const hiText = element.getAttribute('data-hi');
+            element.textContent = lang === 'en' ? enText : hiText;
+        } else if (element.innerHTML.includes('<strong>')) {
+            // For elements with HTML content
+            const enContent = element.getAttribute('data-en');
+            const hiContent = element.getAttribute('data-hi');
+            element.innerHTML = lang === 'en' ? enContent : hiContent;
+        } else {
+            // For regular text elements
+            const enText = element.getAttribute('data-en');
+            const hiText = element.getAttribute('data-hi');
+            element.textContent = lang === 'en' ? enText : hiText;
+        }
+    });
+    
+    // Update station names
+    updateStationNames(lang);
+    
+    // Update button texts
+    const calculateBtn = document.getElementById('calculate-route');
+    calculateBtn.textContent = lang === 'en' ? 'Calculate GPC Route' : 'जीपीसी मार्ग गणना करें';
+    
+    const mapsBtn = document.getElementById('google-maps-btn');
+    mapsBtn.textContent = lang === 'en' ? '🗺️ Open Google Maps' : '🗺️ गूगल मैप्स खोलें';
+}
+
+function updateStationNames(lang) {
+    document.querySelectorAll('.station').forEach(stationEl => {
+        const stationName = stationEl.dataset.name;
+        const hiName = stationEl.dataset.hiName;
+        stationEl.textContent = lang === 'en' ? stationName : hiName;
+        stationEl.classList.toggle('hindi', lang === 'hi');
+    });
+    
+    // Update select options
+    const startSelect = document.getElementById('start-station');
+    const endSelect = document.getElementById('end-station');
+    
+    Array.from(startSelect.options).forEach(option => {
+        if (option.value) {
+            const hiName = option.dataset.hiName;
+            option.textContent = lang === 'en' ? option.value : hiName;
+        }
+    });
+    
+    Array.from(endSelect.options).forEach(option => {
+        if (option.value) {
+            const hiName = option.dataset.hiName;
+            option.textContent = lang === 'en' ? option.value : hiName;
+        }
+    });
+}
+
+// ==================== GPC CLOCK ====================
+function getGPCClock() {
+    const now = new Date();
+    let gpcHour = (now.getHours() + 18) % 24;
+    const minute = now.getMinutes();
+    
+    const localHour = (gpcHour + 6) % 24;
+    const totalMinutes = localHour * 60 + minute;
+    
+    let period = 'Napa';
+    let color = '#e67e22';
+    let periodClass = 'period-napa';
+    
+    if (totalMinutes > 360 && totalMinutes <= 720) {
+        period = 'Mike'; color = '#2ecc71'; periodClass = 'period-mike';
+    } else if (totalMinutes > 720 && totalMinutes <= 1080) {
+        period = 'Alpha'; color = '#3498db'; periodClass = 'period-alpha';
+    } else if (totalMinutes > 1080) {
+        period = 'Echo'; color = '#e74c3c'; periodClass = 'period-echo';
+    }
+
+    return {
+        time: String(gpcHour).padStart(2, '0') + ':' + String(minute).padStart(2, '0'),
+        period: period,
+        color: color,
+        periodClass: periodClass,
+        gregorian: '2026-05-05'
+    };
+}
+
+function updateClock() {
+    const data = getGPCClock();
+    const hour = parseInt(data.time.split(':')[0]);
+    const minute = parseInt(data.time.split(':')[1]);
+    
+    const formattedTime = `${hour}:${String(minute).padStart(2, '0')}`;
+    document.getElementById('gpc-time').textContent = formattedTime;
+    
+    const periodEl = document.getElementById('gpc-period');
+    periodEl.textContent = data.period;
+    periodEl.style.color = data.color;
+    
+    document.getElementById('gregorian').textContent = data.gregorian;
+}
+
+// ==================== ROUTE CALCULATION ====================
+function getRouteWithStops(start, end) {
+    const allStations = {};
+    const stationToLine = {};
+    
+    delhiMetroData.lines.forEach(line => {
+        line.stations.forEach(station => {
+            if (!allStations[station.en]) {
+                allStations[station.en] = [];
+            }
+            allStations[station.en].push(line.id);
+            
+            if (!stationToLine[station.en]) {
+                stationToLine[station.en] = [];
+            }
+            stationToLine[station.en].push(line.id);
+        });
+    });
+    
+    const startLine = stationToLine[start] ? stationToLine[start][0] : 1;
+    const endLine = stationToLine[end] ? stationToLine[end][0] : 2;
+    
+    const findStationsInLine = (lineId) => {
+        const line = delhiMetroData.lines.find(l => l.id === lineId);
+        return line ? line.stations.map(s => s.en) : [];
+    };
+    
+    const line1Stations = findStationsInLine(startLine);
+    const line2Stations = findStationsInLine(endLine);
+    
+    if (startLine === endLine) {
+        const startIndex = line1Stations.indexOf(start);
+        const endIndex = line1Stations.indexOf(end);
+        
+        if (startIndex < endIndex) {
+            return {
+                type: 'direct',
+                line: startLine,
+                direction: 'forward',
+                stops: line1Stations.slice(startIndex + 1, endIndex),
+                transferStation: null
+            };
+        } else {
+            return {
+                type: 'direct',
+                line: startLine,
+                direction: 'reverse',
+                stops: line1Stations.slice(endIndex + 1, startIndex).reverse(),
+                transferStation: null
+            };
+        }
+    } else {
+        // Find common transfer stations between lines
+        const transferStations = ["Kashmere Gate", "Rajiv Chowk", "Central Secretariat", "Welcome", "Hauz Khas", "INA"];
+        let transferStation = null;
+        
+        for (const station of transferStations) {
+            if (line1Stations.includes(station) && line2Stations.includes(station)) {
+                transferStation = station;
+                break;
+            }
+        }
+        
+        if (!transferStation) {
+            transferStation = "Rajiv Chowk"; // Default fallback
+        }
+        
+        const startIndex = line1Stations.indexOf(start);
+        const transferIndex1 = line1Stations.indexOf(transferStation);
+        const transferIndex2 = line2Stations.indexOf(transferStation);
+        const endIndex = line2Stations.indexOf(end);
+        
+        let firstLegStops, secondLegStops;
+        
+        if (startIndex < transferIndex1) {
+            firstLegStops = line1Stations.slice(startIndex + 1, transferIndex1);
+        } else {
+            firstLegStops = line1Stations.slice(transferIndex1 + 1, startIndex).reverse();
+        }
+        
+        if (transferIndex2 < endIndex) {
+            secondLegStops = line2Stations.slice(transferIndex2 + 1, endIndex);
+        } else {
+            secondLegStops = line2Stations.slice(endIndex + 1, transferIndex2).reverse();
+        }
+        
+        return {
+            type: 'transfer',
+            firstLine: startLine,
+            secondLine: endLine,
+            transferStation: transferStation,
+            firstLegStops: firstLegStops,
+            secondLegStops: secondLegStops
+        };
+    }
+}
+
+// ==================== CREATE METRO TIMELINE ====================
+function createMetroTimeline(route, start, end) {
+    let timelineHTML = '';
+    const lineColors = {
+        1: 'red',
+        2: 'yellow',
+        3: 'blue',
+        4: 'blue', // Branch
+        5: 'green',
+        6: 'violet',
+        7: 'magenta',
+        8: 'magenta',
+        9: 'pink',
+        10: 'blue',
+        11: 'blue',
+        12: 'grey',
+        13: 'silver'
+    };
+    
+    const lineNames = {
+        1: {en: 'Red Line', hi: 'रेड लाइन'},
+        2: {en: 'Yellow Line', hi: 'येलो लाइन'},
+        3: {en: 'Blue Line', hi: 'ब्लू लाइन'},
+        5: {en: 'Green Line', hi: 'ग्रीन लाइन'},
+        6: {en: 'Violet Line', hi: 'वायलेट लाइन'},
+        9: {en: 'Pink Line', hi: 'पिंक लाइन'}
+    };
+    
+    const getLineColor = (lineId) => {
+        return lineColors[lineId] || 'blue';
+    };
+    
+    const getLineName = (lineId) => {
+        return lineNames[lineId] ? (currentLang === 'en' ? lineNames[lineId].en : lineNames[lineId].hi) : `Line ${lineId}`;
+    };
+    
+    if (route.type === 'direct') {
+        const lineClass = getLineColor(route.line);
+        const lineName = getLineName(route.line);
+        
+        timelineHTML = `
+            <div class="metro-timeline">
+                <div class="metro-timeline-header">
+                    <span class="line-indicator ${lineClass}">Line ${route.line}</span>
+                    <span>${lineName}</span>
+                </div>
+                <div class="timeline-container">
+                    <div class="timeline-line" style="height: ${(route.stops.length + 1) * 45}px;"></div>
+                    
+                    <!-- Start station -->
+                    <div class="timeline-station">
+                        <div class="station-circle start"></div>
+                        <div class="station-name start">${currentLang === 'en' ? start : getHindiName(start)} <span style="color:#666; font-size:0.85rem;">(${currentLang === 'en' ? 'Start' : 'प्रारंभ'})</span></div>
+                    </div>
+                    
+                    <!-- Intermediate stops -->
+                    ${route.stops.map(stop => `
+                        <div class="timeline-station">
+                            <div class="station-circle ${lineClass}"></div>
+                            <div class="station-name">${currentLang === 'en' ? stop : getHindiName(stop)}</div>
+                        </div>
+                    `).join('')}
+                    
+                    <!-- End station -->
+                    <div class="timeline-station">
+                        <div class="station-circle end"></div>
+                        <div class="station-name end">${currentLang === 'en' ? end : getHindiName(end)} <span style="color:#666; font-size:0.85rem;">(${currentLang === 'en' ? 'Destination' : 'गंतव्य'})</span></div>
+                    </div>
+                </div>
+            </div>
+        `;
+    } else {
+        const firstLineClass = getLineColor(route.firstLine);
+        const secondLineClass = getLineColor(route.secondLine);
+        const firstLineName = getLineName(route.firstLine);
+        const secondLineName = getLineName(route.secondLine);
+        
+        timelineHTML = `
+            <!-- First Line -->
+            <div class="metro-timeline">
+                <div class="metro-timeline-header">
+                    <span class="line-indicator ${firstLineClass}">Line ${route.firstLine}</span>
+                    <span>${firstLineName}</span>
+                </div>
+                <div class="timeline-container">
+                    <div class="timeline-line" style="top: 16px; height: ${(route.firstLegStops.length + 1) * 45}px;"></div>
+                    
+                    <!-- Start station -->
+                    <div class="timeline-station">
+                        <div class="station-circle start"></div>
+                        <div class="station-name start">${currentLang === 'en' ? start : getHindiName(start)} <span style="color:#666; font-size:0.85rem;">(${currentLang === 'en' ? 'Start' : 'प्रारंभ'})</span></div>
+                    </div>
+                    
+                    <!-- First line stops -->
+                    ${route.firstLegStops.map(stop => `
+                        <div class="timeline-station">
+                            <div class="station-circle ${firstLineClass}"></div>
+                            <div class="station-name">${currentLang === 'en' ? stop : getHindiName(stop)}</div>
+                        </div>
+                    `).join('')}
+                    
+                    <!-- Transfer station -->
+                    <div class="timeline-station">
+                        <div class="station-circle transfer"></div>
+                        <div class="station-name transfer">${currentLang === 'en' ? route.transferStation : getHindiName(route.transferStation)} <span style="color:#666; font-size:0.85rem;">(${currentLang === 'en' ? 'Transfer' : 'ट्रांसफर'})</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Transfer Section -->
+            <div class="transfer-section">
+                🔄 ${currentLang === 'en' ? `Transfer to Line ${route.secondLine}` : `लाइन ${route.secondLine} पर ट्रांसफर करें`}
+            </div>
+            
+            <!-- Second Line -->
+            <div class="metro-timeline">
+                <div class="metro-timeline-header">
+                    <span class="line-indicator ${secondLineClass}">Line ${route.secondLine}</span>
+                    <span>${secondLineName}</span>
+                </div>
+                <div class="timeline-container">
+                    <div class="timeline-line-transfer" style="top: 16px; height: ${(route.secondLegStops.length + 1) * 45}px;"></div>
+                    
+                    <!-- Transfer station (again) -->
+                    <div class="timeline-station">
+                        <div class="station-circle transfer"></div>
+                        <div class="station-name transfer">${currentLang === 'en' ? route.transferStation : getHindiName(route.transferStation)} <span style="color:#666; font-size:0.85rem;">(${currentLang === 'en' ? 'Transfer' : 'ट्रांसफर'})</span></div>
+                    </div>
+                    
+                    <!-- Second line stops -->
+                    ${route.secondLegStops.map(stop => `
+                        <div class="timeline-station">
+                            <div class="station-circle ${secondLineClass}"></div>
+                            <div class="station-name">${currentLang === 'en' ? stop : getHindiName(stop)}</div>
+                        </div>
+                    `).join('')}
+                    
+                    <!-- End station -->
+                    <div class="timeline-station">
+                        <div class="station-circle end"></div>
+                        <div class="station-name end">${currentLang === 'en' ? end : getHindiName(end)} <span style="color:#666; font-size:0.85rem;">(${currentLang === 'en' ? 'Destination' : 'गंतव्य'})</span></div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    return timelineHTML;
+}
+
+// ==================== INITIALIZE APP ====================
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize language buttons
+    document.getElementById('btn-english').addEventListener('click', () => changeLanguage('en'));
+    document.getElementById('btn-hindi').addEventListener('click', () => changeLanguage('hi'));
+    
+    // Start clock updates
+    updateClock();
+    setInterval(updateClock, 1000);
+    
+    // Make clock clickable to scroll to route planning
+    document.getElementById('gpc-clock').addEventListener('click', function() {
+        document.getElementById('route-planning').scrollIntoView({ 
+            behavior: 'smooth',
+            block: 'start'
+        });
+    });
+    
+    // Initialize metro lines display
+    const linesContainer = document.getElementById('metro-lines-container');
+    const startSelect = document.getElementById('start-station');
+    const endSelect = document.getElementById('end-station');
+    
+    // Create collapsible line sections
+    delhiMetroData.lines.forEach(line => {
+        // Count interchange stations
+        const interchangeCount = line.stations.filter(s => s.interchange).length;
+        
+        const lineSection = document.createElement('div');
+        lineSection.className = 'line-section';
+        
+        lineSection.innerHTML = `
+            <div class="line-header">
+                <div class="line-info">
+                    <div class="line-color" style="background:${line.color}"></div>
+                    <div>
+                        <div class="line-title" data-en="${line.name}" data-hi="${line.nameHi}">${line.name}</div>
+                        <div class="line-stats" data-en="${line.stations.length} stations • ${interchangeCount} interchanges" 
+                             data-hi="${line.stations.length} स्टेशन • ${interchangeCount} इंटरचेंज">${line.stations.length} stations • ${interchangeCount} interchanges</div>
+                    </div>
+                </div>
+                <div class="toggle-icon">▼</div>
+            </div>
+            <div class="stations-container">
+                <div class="stations" id="line-${line.id}-stations"></div>
+            </div>
+        `;
+        
+        linesContainer.appendChild(lineSection);
+        
+        // Add stations
+        const stationsContainer = lineSection.querySelector(`#line-${line.id}-stations`);
+        line.stations.forEach(station => {
+            const stationEl = document.createElement('span');
+            stationEl.className = 'station';
+            stationEl.textContent = station.en;
+            stationEl.dataset.name = station.en;
+            stationEl.dataset.hiName = station.hi;
+            stationEl.dataset.line = line.id;
+            
+            // Add interchange badge
+            if (station.interchange) {
+                const badge = document.createElement('span');
+                badge.className = 'interchange-badge';
+                badge.textContent = '↻';
+                stationEl.appendChild(badge);
+            }
+            
+            stationsContainer.appendChild(stationEl);
+            
+            // Add to select dropdowns (only once per station)
+            if (!document.querySelector(`#start-station option[value="${station.en}"]`)) {
+                const optionEn = document.createElement('option');
+                optionEn.value = station.en;
+                optionEn.textContent = station.en;
+                optionEn.dataset.hiName = station.hi;
+                startSelect.appendChild(optionEn.cloneNode(true));
+                endSelect.appendChild(optionEn.cloneNode(true));
+            }
+        });
+        
+        // Toggle functionality
+        const header = lineSection.querySelector('.line-header');
+        header.addEventListener('click', () => {
+            header.classList.toggle('active');
+            const stationsContainer = lineSection.querySelector('.stations-container');
+            stationsContainer.style.maxHeight = header.classList.contains('active') ? 
+                stationsContainer.scrollHeight + 'px' : '0';
+        });
+        
+        // ALL LINES COLLAPSED BY DEFAULT (No auto-expand)
+    });
+    
+    // Update departure time display
+    function updateDepartureDisplay() {
+        const data = getGPCClock();
+        const hour = parseInt(data.time.split(':')[0]);
+        const minute = parseInt(data.time.split(':')[1]);
+        
+        const formattedHour = hour;
+        const formattedMinute = String(minute).padStart(2, '0');
+        const periodTag = `<span class="period-tag ${data.periodClass}">${data.period}</span>`;
+        
+        document.getElementById('departure-display').innerHTML = `${formattedHour}:${formattedMinute} ${periodTag}`;
+    }
+    
+    // Set initial departure display
+    setTimeout(updateDepartureDisplay, 100);
+    setInterval(updateDepartureDisplay, 60000);
+    
+    // Set demo values
+    setTimeout(() => {
+        startSelect.value = "Kashmere Gate";
+        endSelect.value = "Rajiv Chowk";
+    }, 500);
+    
+    // Station click handlers
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('station')) {
+            const stationName = e.target.dataset.name;
+            const stationHiName = e.target.dataset.hiName;
+            
+            // Remove previous selections
+            document.querySelectorAll('.station.selected').forEach(s => {
+                s.classList.remove('selected');
+            });
+            
+            // Select this station
+            e.target.classList.add('selected');
+            
+            const startSelect = document.getElementById('start-station');
+            const endSelect = document.getElementById('end-station');
+            
+            if (!startSelect.value) {
+                startSelect.value = stationName;
+            } else if (!endSelect.value) {
+                endSelect.value = stationName;
+            } else {
+                if (confirm(currentLang === 'en' ? 
+                    `Set "${stationName}" as start station? (Cancel for destination)` : 
+                    `"${stationHiName}" को प्रारंभ स्टेशन के रूप में सेट करें? (रद्द करें गंतव्य के लिए)`)) {
+                    startSelect.value = stationName;
+                } else {
+                    endSelect.value = stationName;
+                }
+            }
+        }
+    });
+    
+    // Route calculation
+    document.getElementById('calculate-route').addEventListener('click', function() {
+        const start = document.getElementById('start-station').value;
+        const end = document.getElementById('end-station').value;
+        
+        if (!start || !end) {
+            alert(currentLang === 'en' ? 
+                "Please select both start and destination stations." : 
+                "कृपया प्रारंभ और गंतव्य दोनों स्टेशन चुनें।");
+            return;
+        }
+        
+        if (start === end) {
+            alert(currentLang === 'en' ? 
+                "Start and destination cannot be the same." : 
+                "प्रारंभ और गंतव्य समान नहीं हो सकते।");
+            return;
+        }
+        
+        // Get current GPC time
+        const data = getGPCClock();
+        const [hours, minutes] = data.time.split(':').map(Number);
+        
+        const formattedHour = hours;
+        const formattedMinute = String(minutes).padStart(2, '0');
+        const departureTime = `${formattedHour}:${formattedMinute}`;
+        
+        // Get route details
+        const route = getRouteWithStops(start, end);
+        const travelTime = 25 + Math.floor(Math.random() * 15); // 25-40 minutes
+        
+        // Calculate arrival time
+        const totalMinutes = hours * 60 + minutes + travelTime;
+        const arrivalHours = Math.floor(totalMinutes / 60) % 24;
+        const arrivalMinutes = Math.floor(totalMinutes % 60);
+        
+        const formattedArrivalHour = arrivalHours;
+        const formattedArrivalMinute = String(arrivalMinutes).padStart(2, '0');
+        const arrivalTime = `${formattedArrivalHour}:${formattedArrivalMinute}`;
+        
+        // Generate route HTML
+        let routeHTML = '';
+        
+        // Create metro timeline
+        routeHTML += createMetroTimeline(route, start, end);
+        
+        // Add travel summary
+        const totalStops = route.type === 'direct' ? route.stops.length : route.firstLegStops.length + route.secondLegStops.length;
+        const routeTypeText = route.type === 'direct' ? (currentLang === 'en' ? 'Direct' : 'सीधा') : (currentLang === 'en' ? 'Transfer' : 'ट्रांसफर');
+        
+                routeHTML += `
+            <div class="route-summary">
+                <div class="route-summary-row">
+                    <span><strong>${currentLang === 'en' ? 'Travel Time:' : 'यात्रा समय:'}</strong></span>
+                    <span>${travelTime} ${currentLang === 'en' ? 'minutes' : 'मिनट'}</span>
+                </div>
+                <div class="route-summary-row">
+                    <span><strong>${currentLang === 'en' ? 'Current GPC Period:' : 'वर्तमान जीपीसी अवधि:'}</strong></span>
+                    <span><span class="period-tag ${data.periodClass}">${data.period}</span></span>
+                </div>
+                <div class="route-summary-row">
+                    <span><strong>${currentLang === 'en' ? 'Departure:' : 'प्रस्थान:'}</strong></span>
+                    <span>${departureTime} Sierra</span>
+                </div>
+                <div class="route-summary-row">
+                    <span><strong>${currentLang === 'en' ? 'Arrival:' : 'आगमन:'}</strong></span>
+                    <span>${arrivalTime} Sierra</span>
+                </div>
+                <div class="route-summary-row">
+                    <span><strong>${currentLang === 'en' ? 'Total Stops:' : 'कुल स्टॉप:'}</strong></span>
+                    <span>${totalStops}</span>
+                </div>
+                <div class="route-summary-row">
+                    <span><strong>${currentLang === 'en' ? 'Route Type:' : 'मार्ग प्रकार:'}</strong></span>
+                    <span>${routeTypeText}</span>
+                </div>
+            </div>
+            
+            <div style="margin-top: 15px; text-align: center;">
+                <a href="https://www.gpc364.com/p/today.html" target="_blank" style="color: #0071bc; text-decoration: none; font-size: 0.9rem;">
+                    📅 ${currentLang === 'en' ? 'Check today\'s GPC time details' : 'आज के जीपीसी समय विवरण देखें'}
+                </a>
+            </div>
+        `;
+
+        
+        // Display results
+        document.getElementById('route-details').innerHTML = routeHTML;
+        document.getElementById('results-section').classList.add('active');
+        
+        // Update Google Maps button
+        const encodedStart = encodeURIComponent(`${start} Metro Station Delhi`);
+        const encodedEnd = encodeURIComponent(`${end} Metro Station Delhi`);
+        const mapsUrl = `https://www.google.com/maps/dir/${encodedStart}/${encodedEnd}`;
+        document.getElementById('google-maps-btn').href = mapsUrl;
+        document.getElementById('google-maps-btn').target = '_blank';
+        
+        // Scroll to results
+        document.getElementById('results-section').scrollIntoView({ behavior: 'smooth' });
+    });
+});
+
+// Helper function to get Hindi name
+function getHindiName(englishName) {
+    for (const line of delhiMetroData.lines) {
+        for (const station of line.stations) {
+            if (station.en === englishName) {
+                return station.hi;
+            }
+        }
+    }
+    return englishName;
+}
+</script>
+</body>
+</html>
