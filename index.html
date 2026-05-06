@@ -1270,7 +1270,7 @@ function initializeJourneyTracking(route, totalTravelTime, allStations) {
     
     // Start time update interval
     if (intervalTimer) clearInterval(intervalTimer);
-    intervalTimer = setInterval(updateJourneyStatus, 60000); // Update every minute
+    intervalTimer = setInterval(updateJourneyStatus, 1000); // Update every minute
     
     return currentJourney;
 }
