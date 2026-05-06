@@ -394,6 +394,57 @@
             to { opacity: 1; transform: translateY(0); }
         }
         
+        /* Journey Status */
+        .journey-status {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+        }
+        
+        .status-info {
+            flex: 1;
+        }
+        
+        .status-label {
+            font-weight: 600;
+            color: #666;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+        
+        .status-value {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .time-indicator {
+            padding: 6px 12px;
+            background: #3498db;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        /* Click instructions */
+        .click-instructions {
+            margin-top: 15px;
+            padding: 10px 15px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            border: 1px solid #bbdefb;
+            font-size: 0.9rem;
+            color: #1565c0;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
         /* METRO-STYLE TIMELINE DISPLAY */
         .metro-timeline {
             margin: 25px 0;
@@ -401,6 +452,7 @@
             border-radius: 10px;
             padding: 20px;
             border: 1px solid #e9ecef;
+            position: relative;
         }
         
         .metro-timeline-header {
@@ -419,16 +471,18 @@
             margin-left: 30px;
         }
         
+        /* Vertical timeline line */
         .timeline-line {
             position: absolute;
             left: 14px;
             top: 16px;
             bottom: 16px;
             width: 2px;
-            background: linear-gradient(to bottom, #ff0000 0%, #0000ff 100%);
+            background: #e9ecef;
             z-index: 1;
         }
         
+        /* Transfer line segment */
         .timeline-line-transfer {
             position: absolute;
             left: 14px;
@@ -437,12 +491,24 @@
             z-index: 1;
         }
         
+        /* Progress indicator */
+        .metro-progress {
+            position: absolute;
+            left: 14px;
+            top: 16px;
+            width: 2px;
+            background: linear-gradient(to bottom, #2ecc71 0%, #3498db 100%);
+            z-index: 2;
+            transition: height 0.3s ease;
+        }
+        
         .timeline-station {
             position: relative;
             display: flex;
             align-items: center;
             margin-bottom: 25px;
             z-index: 2;
+            cursor: pointer;
         }
         
         .timeline-station:last-child {
@@ -457,6 +523,32 @@
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
             position: relative;
             z-index: 3;
+            transition: all 0.3s ease;
+        }
+        
+        .station-circle.completed {
+            background: #2ecc71 !important;
+            border-color: #27ae60 !important;
+            box-shadow: 0 0 8px rgba(46, 204, 113, 0.4);
+        }
+        
+        .station-circle.current {
+            background: #f1c40f !important;
+            border-color: #f39c12 !important;
+            box-shadow: 0 0 15px rgba(241, 196, 15, 0.8);
+            transform: scale(1.2);
+        }
+        
+        .station-circle.passed {
+            background: #2ecc71 !important;
+            border-color: #27ae60 !important;
+            box-shadow: 0 0 8px rgba(46, 204, 113, 0.4);
+            transform: scale(1.1);
+        }
+        
+        .station-circle.clickable:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.5);
         }
         
         .station-circle.start {
@@ -470,6 +562,10 @@
         .station-circle.violet { background: #8a2be2; border-color: #7b1fa2; }
         .station-circle.magenta { background: #ff00ff; border-color: #cc00cc; }
         .station-circle.pink { background: #ff69b4; border-color: #e0559c; }
+        .station-circle.green { background: #008000; border-color: #006600; }
+        .station-circle.grey { background: #808080; border-color: #666666; }
+        .station-circle.silver { background: #C0C0C0; border-color: #a0a0a0; }
+        .station-circle.aqua { background: #00FFFF; border-color: #00cccc; }
         
         .station-circle.end {
             background: #27ae60;
@@ -493,6 +589,31 @@
             color: #2c3e50;
             flex-grow: 1;
             box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .station-name:hover {
+            background: #e9ecef;
+        }
+        
+        .station-name.completed {
+            background: #d5f4e6;
+            border-color: #a3e4c8;
+            color: #196f3d;
+        }
+        
+        .station-name.current {
+            background: #fff8e1;
+            border-color: #ffd54f;
+            color: #e65100;
+            font-weight: 600;
+        }
+        
+        .station-name.passed {
+            background: #d5f4e6;
+            border-color: #a3e4c8;
+            color: #196f3d;
         }
         
         .station-name.start {
@@ -528,6 +649,10 @@
         .line-indicator.violet { background: #8a2be2; }
         .line-indicator.magenta { background: #ff00ff; }
         .line-indicator.pink { background: #ff69b4; }
+        .line-indicator.green { background: #008000; }
+        .line-indicator.grey { background: #808080; }
+        .line-indicator.silver { background: #C0C0C0; color: #000; }
+        .line-indicator.aqua { background: #00FFFF; color: #000; }
         
         .transfer-section {
             margin: 25px 0;
@@ -608,6 +733,11 @@
                 padding: 6px 10px;
                 font-size: 0.9rem;
             }
+            
+            .journey-status {
+                flex-direction: column;
+                gap: 10px;
+            }
         }
     </style>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
@@ -671,6 +801,28 @@
         <!-- Results Section -->
         <div class="results-section" id="results-section">
             <h2 class="section-title" data-en="Your Metro Route" data-hi="आपका मेट्रो मार्ग">Your Metro Route</h2>
+            
+            <!-- Journey Status -->
+            <div class="journey-status" id="journey-status" style="display: none;">
+                <div class="status-info">
+                    <div class="status-label" data-en="Current Position" data-hi="वर्तमान स्थिति">Current Position</div>
+                    <div class="status-value" id="current-position">Start station</div>
+                </div>
+                <div class="status-info">
+                    <div class="status-label" data-en="Time to Destination" data-hi="गंतव्य तक समय">Time to Destination</div>
+                    <div class="status-value" id="time-to-dest">20 min</div>
+                </div>
+                <div class="status-info">
+                    <div class="status-label" data-en="Time Elapsed" data-hi="समय बीता">Time Elapsed</div>
+                    <div class="time-indicator" id="elapsed-time">0 min</div>
+                </div>
+            </div>
+            
+            <!-- Click Instructions -->
+            <div class="click-instructions" id="click-instructions" style="display: none;">
+                💡 <strong data-en="Click any station to set it as your current position" data-hi="किसी भी स्टेशन को अपनी वर्तमान स्थिति के रूप में सेट करने के लिए क्लिक करें">Click any station to set it as your current position</strong>
+            </div>
+            
             <div class="route-details" id="route-details">
                 <!-- Metro timeline will be populated by JS -->
             </div>
@@ -699,6 +851,13 @@
     </div>
 
 <script>
+// ==================== TRACKING SYSTEM ====================
+let currentJourney = null;
+let currentPosition = 0;
+let startTime = null;
+let intervalTimer = null;
+let stationTimes = [];
+
 // ==================== DELHI METRO DATA - ALL 13 LINES ====================
 const delhiMetroData = {
     lines: [
@@ -1078,6 +1237,194 @@ const delhiMetroData = {
     ]
 };
 
+// ==================== TRACKING FUNCTIONS ====================
+function initializeJourneyTracking(route, totalTravelTime, allStations) {
+    // Store journey info
+    stationTimes = calculateStationTimes(route, allStations);
+    currentJourney = {
+        route: route,
+        totalTravelTime: totalTravelTime,
+        stations: allStations || [],
+        stationTimes: stationTimes,
+        totalStations: allStations.length,
+        startTime: Date.now()
+    };
+    
+    currentPosition = 0;
+    startTime = Date.now();
+    
+    // Show journey status and instructions
+    document.getElementById('journey-status').style.display = 'flex';
+    document.getElementById('click-instructions').style.display = 'block';
+    
+    // Update click instructions text
+    const clickInstructions = document.getElementById('click-instructions');
+    if (clickInstructions) {
+        const enText = clickInstructions.querySelector('strong').getAttribute('data-en');
+        const hiText = clickInstructions.querySelector('strong').getAttribute('data-hi');
+        clickInstructions.innerHTML = `💡 <strong data-en="${enText}" data-hi="${hiText}">${currentLang === 'en' ? enText : hiText}</strong>`;
+    }
+    
+    updateJourneyStatus();
+    updateAllStationHighlighting();
+    
+    // Start time update interval
+    if (intervalTimer) clearInterval(intervalTimer);
+    intervalTimer = setInterval(updateJourneyStatus, 60000); // Update every minute
+    
+    return currentJourney;
+}
+
+function calculateStationTimes(route, allStations) {
+    const stationTimes = [];
+    let cumulativeTime = 0;
+    const totalStations = allStations.length;
+    
+    // Calculate time per station (rough estimate)
+    const timePerStation = route.totalTravelTime / totalStations;
+    
+    // Create station times array
+    allStations.forEach((station, index) => {
+        stationTimes.push({
+            station: station,
+            cumulativeTime: Math.round(index * timePerStation),
+            stationIndex: index
+        });
+    });
+    
+    return stationTimes;
+}
+
+function updateJourneyStatus() {
+    if (!currentJourney) return;
+    
+    // Get elapsed time based on current position
+    const elapsedMinutes = stationTimes[currentPosition]?.cumulativeTime || 0;
+    const totalTravelTime = currentJourney.totalTravelTime;
+    const remainingMinutes = Math.max(0, totalTravelTime - elapsedMinutes);
+    
+    // Update display
+    const currentStation = currentJourney.stations[currentPosition] || 'Start station';
+    document.getElementById('current-position').textContent = currentStation;
+    
+    document.getElementById('time-to-dest').textContent = `${remainingMinutes} min`;
+    document.getElementById('elapsed-time').textContent = `${elapsedMinutes} min`;
+    
+    // Update progress visualization
+    updateProgressVisualization();
+}
+
+function updateProgressVisualization() {
+    if (!currentJourney) return;
+    
+    // Update progress bars
+    const progressElements = document.querySelectorAll('.metro-progress');
+    const totalStations = currentJourney.totalStations;
+    
+    if (totalStations > 0 && currentPosition >= 0) {
+        const progressPercentage = (currentPosition / (totalStations - 1)) * 100;
+        
+        progressElements.forEach(progress => {
+            const container = progress.parentElement;
+            if (container) {
+                const containerHeight = container.offsetHeight;
+                const progressHeight = (progressPercentage / 100) * containerHeight;
+                progress.style.height = `${progressHeight}px`;
+            }
+        });
+    }
+}
+
+function updateAllStationHighlighting() {
+    if (!currentJourney) return;
+    
+    const stationElements = document.querySelectorAll('.timeline-station');
+    
+    // First, clear all highlighting
+    stationElements.forEach((stationElement, index) => {
+        const circle = stationElement.querySelector('.station-circle');
+        const name = stationElement.querySelector('.station-name');
+        
+        if (circle) {
+            circle.classList.remove('completed', 'current', 'passed');
+            
+            // Reset to original color
+            const originalClasses = Array.from(circle.classList).filter(cls => 
+                !['completed', 'current', 'passed', 'clickable'].includes(cls));
+            
+            // Remove all classes temporarily
+            circle.className = 'station-circle';
+            
+            // Re-add original classes
+            originalClasses.forEach(cls => {
+                circle.classList.add(cls);
+            });
+        }
+        
+        if (name) {
+            name.classList.remove('completed', 'current', 'passed');
+            
+            // Reset to original style
+            const originalClasses = Array.from(name.classList).filter(cls => 
+                !['completed', 'current', 'passed'].includes(cls));
+            
+            // Remove all classes temporarily
+            name.className = 'station-name';
+            
+            // Re-add original classes
+            originalClasses.forEach(cls => {
+                name.classList.add(cls);
+            });
+        }
+    });
+    
+    // Now highlight stations based on current position
+    for (let i = 0; i <= currentPosition; i++) {
+        if (i < stationElements.length) {
+            const stationElement = stationElements[i];
+            const circle = stationElement.querySelector('.station-circle');
+            const name = stationElement.querySelector('.station-name');
+            
+            if (i === currentPosition) {
+                // Current station - yellow highlight
+                if (circle) {
+                    circle.classList.add('current');
+                }
+                if (name) name.classList.add('current');
+            } else {
+                // Passed stations - green highlight
+                if (circle) {
+                    circle.classList.add('passed');
+                }
+                if (name) name.classList.add('passed');
+            }
+        }
+    }
+}
+
+function moveToStation(stationIndex) {
+    if (!currentJourney || stationIndex < 0 || stationIndex >= currentJourney.totalStations) return;
+    
+    // Update current position
+    currentPosition = stationIndex;
+    
+    // Update all station highlighting
+    updateAllStationHighlighting();
+    
+    // Update journey status
+    updateJourneyStatus();
+    
+    // Scroll to current station if needed
+    const stationElements = document.querySelectorAll('.timeline-station');
+    const currentStationElement = stationElements[stationIndex];
+    if (currentStationElement) {
+        currentStationElement.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center'
+        });
+    }
+}
+
 // ==================== LANGUAGE MANAGEMENT ====================
 let currentLang = 'en';
 
@@ -1117,6 +1464,11 @@ function changeLanguage(lang) {
     
     const mapsBtn = document.getElementById('google-maps-btn');
     mapsBtn.textContent = lang === 'en' ? '🗺️ Open Google Maps' : '🗺️ गूगल मैप्स खोलें';
+    
+    // Update journey status text if visible
+    if (document.getElementById('journey-status').style.display === 'flex') {
+        updateJourneyStatusText(lang);
+    }
 }
 
 function updateStationNames(lang) {
@@ -1144,6 +1496,21 @@ function updateStationNames(lang) {
             option.textContent = lang === 'en' ? option.value : hiName;
         }
     });
+}
+
+function updateJourneyStatusText(lang) {
+    document.querySelectorAll('.status-label').forEach(label => {
+        const enText = label.getAttribute('data-en');
+        const hiText = label.getAttribute('data-hi');
+        label.textContent = lang === 'en' ? enText : hiText;
+    });
+    
+    const clickInstructions = document.getElementById('click-instructions');
+    if (clickInstructions) {
+        const enText = clickInstructions.querySelector('strong').getAttribute('data-en');
+        const hiText = clickInstructions.querySelector('strong').getAttribute('data-hi');
+        clickInstructions.innerHTML = `💡 <strong data-en="${enText}" data-hi="${hiText}">${lang === 'en' ? enText : hiText}</strong>`;
+    }
 }
 
 // ==================== GPC CLOCK ====================
@@ -1221,25 +1588,31 @@ function getRouteWithStops(start, end) {
     const line1Stations = findStationsInLine(startLine);
     const line2Stations = findStationsInLine(endLine);
     
+    let allStationsList = [];
+    
     if (startLine === endLine) {
         const startIndex = line1Stations.indexOf(start);
         const endIndex = line1Stations.indexOf(end);
         
         if (startIndex < endIndex) {
+            allStationsList = [start, ...line1Stations.slice(startIndex + 1, endIndex), end];
             return {
                 type: 'direct',
                 line: startLine,
                 direction: 'forward',
                 stops: line1Stations.slice(startIndex + 1, endIndex),
-                transferStation: null
+                transferStation: null,
+                allStations: allStationsList
             };
         } else {
+            allStationsList = [start, ...line1Stations.slice(endIndex + 1, startIndex).reverse(), end];
             return {
                 type: 'direct',
                 line: startLine,
                 direction: 'reverse',
                 stops: line1Stations.slice(endIndex + 1, startIndex).reverse(),
-                transferStation: null
+                transferStation: null,
+                allStations: allStationsList
             };
         }
     } else {
@@ -1277,13 +1650,22 @@ function getRouteWithStops(start, end) {
             secondLegStops = line2Stations.slice(endIndex + 1, transferIndex2).reverse();
         }
         
+        allStationsList = [
+            start, 
+            ...firstLegStops, 
+            transferStation, 
+            ...secondLegStops, 
+            end
+        ];
+        
         return {
             type: 'transfer',
             firstLine: startLine,
             secondLine: endLine,
             transferStation: transferStation,
             firstLegStops: firstLegStops,
-            secondLegStops: secondLegStops
+            secondLegStops: secondLegStops,
+            allStations: allStationsList
         };
     }
 }
@@ -1301,7 +1683,7 @@ function createMetroTimeline(route, start, end) {
         7: 'magenta',
         8: 'magenta',
         9: 'pink',
-        10: 'blue',
+        10: 'aqua',
         11: 'blue',
         12: 'grey',
         13: 'silver'
@@ -1313,7 +1695,13 @@ function createMetroTimeline(route, start, end) {
         3: {en: 'Blue Line', hi: 'ब्लू लाइन'},
         5: {en: 'Green Line', hi: 'ग्रीन लाइन'},
         6: {en: 'Violet Line', hi: 'वायलेट लाइन'},
-        9: {en: 'Pink Line', hi: 'पिंक लाइन'}
+        7: {en: 'Airport Express', hi: 'एयरपोर्ट एक्सप्रेस'},
+        8: {en: 'Magenta Line', hi: 'मैजेंटा लाइन'},
+        9: {en: 'Pink Line', hi: 'पिंक लाइन'},
+        10: {en: 'Rapid Metro', hi: 'रैपिड मेट्रो'},
+        11: {en: 'Aqua Line', hi: 'एक्वा लाइन'},
+        12: {en: 'Grey Line', hi: 'ग्रे लाइन'},
+        13: {en: 'Silver Line', hi: 'सिल्वर लाइन'}
     };
     
     const getLineColor = (lineId) => {
@@ -1323,6 +1711,11 @@ function createMetroTimeline(route, start, end) {
     const getLineName = (lineId) => {
         return lineNames[lineId] ? (currentLang === 'en' ? lineNames[lineId].en : lineNames[lineId].hi) : `Line ${lineId}`;
     };
+    
+    const allStations = route.allStations || [start, ...(route.stops || []), end];
+    
+    // Create progress element
+    const progressHTML = `<div class="metro-progress" style="height: 0px;"></div>`;
     
     if (route.type === 'direct') {
         const lineClass = getLineColor(route.line);
@@ -1335,27 +1728,24 @@ function createMetroTimeline(route, start, end) {
                     <span>${lineName}</span>
                 </div>
                 <div class="timeline-container">
-                    <div class="timeline-line" style="height: ${(route.stops.length + 1) * 45}px;"></div>
+                    <div class="timeline-line" style="height: ${(allStations.length - 1) * 45}px;"></div>
+                    ${progressHTML}
                     
-                    <!-- Start station -->
-                    <div class="timeline-station">
-                        <div class="station-circle start"></div>
-                        <div class="station-name start">${currentLang === 'en' ? start : getHindiName(start)} <span style="color:#666; font-size:0.85rem;">(${currentLang === 'en' ? 'Start' : 'प्रारंभ'})</span></div>
-                    </div>
-                    
-                    <!-- Intermediate stops -->
-                    ${route.stops.map(stop => `
-                        <div class="timeline-station">
-                            <div class="station-circle ${lineClass}"></div>
-                            <div class="station-name">${currentLang === 'en' ? stop : getHindiName(stop)}</div>
+                    <!-- Stations -->
+                    ${allStations.map((station, index) => {
+                        const circleClass = index === 0 ? 'start' : index === allStations.length - 1 ? 'end' : lineClass;
+                        const nameClass = index === 0 ? 'start' : index === allStations.length - 1 ? 'end' : '';
+                        
+                        return `
+                        <div class="timeline-station" data-station-index="${index}">
+                            <div class="station-circle ${circleClass} clickable"></div>
+                            <div class="station-name ${nameClass}">
+                                ${currentLang === 'en' ? station : getHindiName(station)} 
+                                ${index === 0 ? '<span style="color:#666; font-size:0.85rem;">(' + (currentLang === 'en' ? 'Start' : 'प्रारंभ') + ')</span>' : 
+                                  index === allStations.length - 1 ? '<span style="color:#666; font-size:0.85rem;">(' + (currentLang === 'en' ? 'Destination' : 'गंतव्य') + ')</span>' : ''}
+                            </div>
                         </div>
-                    `).join('')}
-                    
-                    <!-- End station -->
-                    <div class="timeline-station">
-                        <div class="station-circle end"></div>
-                        <div class="station-name end">${currentLang === 'en' ? end : getHindiName(end)} <span style="color:#666; font-size:0.85rem;">(${currentLang === 'en' ? 'Destination' : 'गंतव्य'})</span></div>
-                    </div>
+                    `}).join('')}
                 </div>
             </div>
         `;
@@ -1365,6 +1755,14 @@ function createMetroTimeline(route, start, end) {
         const firstLineName = getLineName(route.firstLine);
         const secondLineName = getLineName(route.secondLine);
         
+        // FIX: Create station arrays WITHOUT duplicating the transfer station
+        const firstLineStations = [start, ...route.firstLegStops, route.transferStation];
+        // Don't include transfer station at the beginning of second line - it's already in firstLineStations
+        const secondLineStations = [...route.secondLegStops, end];
+        
+        // Calculate total number of unique stations
+        const totalUniqueStations = firstLineStations.length + secondLineStations.length;
+        
         timelineHTML = `
             <!-- First Line -->
             <div class="metro-timeline">
@@ -1373,27 +1771,24 @@ function createMetroTimeline(route, start, end) {
                     <span>${firstLineName}</span>
                 </div>
                 <div class="timeline-container">
-                    <div class="timeline-line" style="top: 16px; height: ${(route.firstLegStops.length + 1) * 45}px;"></div>
+                    <div class="timeline-line" style="top: 16px; height: ${(firstLineStations.length - 1) * 45}px;"></div>
+                    ${progressHTML}
                     
-                    <!-- Start station -->
-                    <div class="timeline-station">
-                        <div class="station-circle start"></div>
-                        <div class="station-name start">${currentLang === 'en' ? start : getHindiName(start)} <span style="color:#666; font-size:0.85rem;">(${currentLang === 'en' ? 'Start' : 'प्रारंभ'})</span></div>
-                    </div>
-                    
-                    <!-- First line stops -->
-                    ${route.firstLegStops.map(stop => `
-                        <div class="timeline-station">
-                            <div class="station-circle ${firstLineClass}"></div>
-                            <div class="station-name">${currentLang === 'en' ? stop : getHindiName(stop)}</div>
+                    <!-- First line stations -->
+                    ${firstLineStations.map((station, index) => {
+                        const circleClass = index === 0 ? 'start' : station === route.transferStation ? 'transfer' : firstLineClass;
+                        const nameClass = index === 0 ? 'start' : station === route.transferStation ? 'transfer' : '';
+                        
+                        return `
+                        <div class="timeline-station" data-station-index="${index}">
+                            <div class="station-circle ${circleClass} clickable"></div>
+                            <div class="station-name ${nameClass}">
+                                ${currentLang === 'en' ? station : getHindiName(station)} 
+                                ${index === 0 ? '<span style="color:#666; font-size:0.85rem;">(' + (currentLang === 'en' ? 'Start' : 'प्रारंभ') + ')</span>' : 
+                                  station === route.transferStation ? '<span style="color:#666; font-size:0.85rem;">(' + (currentLang === 'en' ? 'Transfer' : 'ट्रांसफर') + ')</span>' : ''}
+                            </div>
                         </div>
-                    `).join('')}
-                    
-                    <!-- Transfer station -->
-                    <div class="timeline-station">
-                        <div class="station-circle transfer"></div>
-                        <div class="station-name transfer">${currentLang === 'en' ? route.transferStation : getHindiName(route.transferStation)} <span style="color:#666; font-size:0.85rem;">(${currentLang === 'en' ? 'Transfer' : 'ट्रांसफर'})</span></div>
-                    </div>
+                    `}).join('')}
                 </div>
             </div>
             
@@ -1409,27 +1804,25 @@ function createMetroTimeline(route, start, end) {
                     <span>${secondLineName}</span>
                 </div>
                 <div class="timeline-container">
-                    <div class="timeline-line-transfer" style="top: 16px; height: ${(route.secondLegStops.length + 1) * 45}px;"></div>
+                    <div class="timeline-line-transfer" style="top: 16px; height: ${(secondLineStations.length) * 45}px;"></div>
+                    ${progressHTML.replace('metro-progress', 'metro-progress')}
                     
-                    <!-- Transfer station (again) -->
-                    <div class="timeline-station">
-                        <div class="station-circle transfer"></div>
-                        <div class="station-name transfer">${currentLang === 'en' ? route.transferStation : getHindiName(route.transferStation)} <span style="color:#666; font-size:0.85rem;">(${currentLang === 'en' ? 'Transfer' : 'ट्रांसफर'})</span></div>
-                    </div>
-                    
-                    <!-- Second line stops -->
-                    ${route.secondLegStops.map(stop => `
-                        <div class="timeline-station">
-                            <div class="station-circle ${secondLineClass}"></div>
-                            <div class="station-name">${currentLang === 'en' ? stop : getHindiName(stop)}</div>
+                    <!-- Second line stations (starting index from firstLineStations.length) -->
+                    ${secondLineStations.map((station, index) => {
+                        // FIX: Start indexing from the end of first line
+                        const globalIndex = firstLineStations.length + index;
+                        const circleClass = station === end ? 'end' : secondLineClass;
+                        const nameClass = station === end ? 'end' : '';
+                        
+                        return `
+                        <div class="timeline-station" data-station-index="${globalIndex}">
+                            <div class="station-circle ${circleClass} clickable"></div>
+                            <div class="station-name ${nameClass}">
+                                ${currentLang === 'en' ? station : getHindiName(station)} 
+                                ${station === end ? '<span style="color:#666; font-size:0.85rem;">(' + (currentLang === 'en' ? 'Destination' : 'गंतव्य') + ')</span>' : ''}
+                            </div>
                         </div>
-                    `).join('')}
-                    
-                    <!-- End station -->
-                    <div class="timeline-station">
-                        <div class="station-circle end"></div>
-                        <div class="station-name end">${currentLang === 'en' ? end : getHindiName(end)} <span style="color:#666; font-size:0.85rem;">(${currentLang === 'en' ? 'Destination' : 'गंतव्य'})</span></div>
-                    </div>
+                    `}).join('')}
                 </div>
             </div>
         `;
@@ -1637,7 +2030,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const totalStops = route.type === 'direct' ? route.stops.length : route.firstLegStops.length + route.secondLegStops.length;
         const routeTypeText = route.type === 'direct' ? (currentLang === 'en' ? 'Direct' : 'सीधा') : (currentLang === 'en' ? 'Transfer' : 'ट्रांसफर');
         
-                routeHTML += `
+        routeHTML += `
             <div class="route-summary">
                 <div class="route-summary-row">
                     <span><strong>${currentLang === 'en' ? 'Travel Time:' : 'यात्रा समय:'}</strong></span>
@@ -1671,11 +2064,52 @@ document.addEventListener('DOMContentLoaded', function() {
                 </a>
             </div>
         `;
-
         
         // Display results
         document.getElementById('route-details').innerHTML = routeHTML;
         document.getElementById('results-section').classList.add('active');
+        
+        // Initialize journey tracking
+        setTimeout(() => {
+            initializeJourneyTracking({
+                ...route,
+                totalTravelTime: travelTime
+            }, travelTime, route.allStations);
+            
+            // Add click handlers to all timeline stations
+            const timelineStations = document.querySelectorAll('.timeline-station');
+            timelineStations.forEach((stationElement) => {
+                const stationIndex = parseInt(stationElement.dataset.stationIndex);
+                
+                // Make entire station row clickable
+                stationElement.addEventListener('click', function(e) {
+                    if (e.target.classList.contains('station-circle') || 
+                        e.target.classList.contains('station-name') ||
+                        e.target === this) {
+                        moveToStation(stationIndex);
+                    }
+                });
+                
+                // Also make individual elements clickable
+                const circle = stationElement.querySelector('.station-circle');
+                const name = stationElement.querySelector('.station-name');
+                
+                if (circle) {
+                    circle.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        moveToStation(stationIndex);
+                    });
+                }
+                
+                if (name) {
+                    name.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        moveToStation(stationIndex);
+                    });
+                }
+            });
+            
+        }, 100);
         
         // Update Google Maps button
         const encodedStart = encodeURIComponent(`${start} Metro Station Delhi`);
